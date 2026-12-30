@@ -25,6 +25,17 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Recipe search
+
+The recipe list can be filtered by cuisine, included or excluded tags, time
+(total or active, in minutes), and spiciness (0–3). Range endpoints are
+inclusive and may be left blank; recipes without a value only match when both
+endpoints are blank. Results are random by default, or can be sorted by name
+or total time. Grouping by cuisine orders groups by name when sorting by name
+and randomly otherwise; the chosen sort applies within each group. Recipes
+without a total time appear last when sorting by time. Cuisine headings can be
+used to collapse or expand individual groups.
+
 ## Structure / Code overview
 
 Using the "app router" version of next.js, see
