@@ -37,11 +37,7 @@ type EditableField =
 	| 'unit'
 	| 'defaultVolumeInputType'
 	| 'weightPerUnit'
-	| 'portionSize'
-	| 'calories'
-	| 'protein'
-	| 'carbohydrates'
-	| 'fat';
+	| 'portionSize';
 
 const editableFields: EditableField[] = [
 	'name',
@@ -49,10 +45,6 @@ const editableFields: EditableField[] = [
 	'defaultVolumeInputType',
 	'weightPerUnit',
 	'portionSize',
-	'calories',
-	'protein',
-	'carbohydrates',
-	'fat',
 ];
 
 const unitOptions: UnitType[] = ['count', 'volume', 'weight'];
@@ -109,14 +101,6 @@ function getFieldDisplayValue(ingredient: IngredientType, field: EditableField):
 			return displayWeightPerUnit(ingredient);
 		case 'portionSize':
 			return displayPortionSize(ingredient);
-		case 'calories':
-			return ingredient.calories == null ? '' : String(ingredient.calories);
-		case 'protein':
-			return ingredient.protein == null ? '' : String(ingredient.protein);
-		case 'carbohydrates':
-			return ingredient.carbohydrates == null ? '' : String(ingredient.carbohydrates);
-		case 'fat':
-			return ingredient.fat == null ? '' : String(ingredient.fat);
 	}
 }
 
@@ -283,22 +267,7 @@ export default function IngredientsPage() {
 
 		return allIngredients
 			.filter((ingredient) => {
-				if (incompleteOnly 
-                    && (
-                        (ingredient.weightPerUnit == null && ingredient.unit != "weight")
-                        || (ingredient.calories == null)
-                        || (ingredient.protein == null)
-                        || (ingredient.carbohydrates == null)
-                        || (ingredient.fat == null)
-                    )
-                ) {
-					return true;
-				}
-				if (incompleteOnly) {
-					return false;
-				}
-
-				return true;
+				return !incompleteOnly || ingredient.weightPerUnit != null || ingredient.unit === 'weight';
 			})
 			.filter((ingredient) => {
 				if (!searchText) {
@@ -364,19 +333,12 @@ export default function IngredientsPage() {
 								<Table size="small" sx={{ '& .MuiTableCell-alignRight .MuiTextField-root': { minWidth: 120 } }}>
 									<TableHead>
 										<TableRow>
-											<TableCell rowSpan={2}>Namn</TableCell>
-											<TableCell rowSpan={2}>Enhet</TableCell>
-											<TableCell rowSpan={2}>Standard volymenhet</TableCell>
-											<TableCell rowSpan={2}>Vikt per enhet (dl/st)</TableCell>
-											<TableCell rowSpan={2}>Portionsstorlek</TableCell>
-											<TableCell rowSpan={2} align="center">Kalorier</TableCell>
-											<TableCell colSpan={3} align="center">Macros (per 100g)</TableCell>
-											<TableCell rowSpan={2} align="right"></TableCell>
-										</TableRow>
-										<TableRow>
-											<TableCell align="right">Protein</TableCell>
-											<TableCell align="right">Kolhydrater</TableCell>
-											<TableCell align="right">Fett</TableCell>
+											<TableCell>Namn</TableCell>
+											<TableCell>Enhet</TableCell>
+											<TableCell>Standard volymenhet</TableCell>
+											<TableCell>Vikt per enhet (dl/st)</TableCell>
+											<TableCell>Portionsstorlek</TableCell>
+											<TableCell align="right"></TableCell>
 										</TableRow>
 									</TableHead>
 									<TableBody>
@@ -387,19 +349,11 @@ export default function IngredientsPage() {
 											const volumeKey = `${rowId}:defaultVolumeInputType`;
 											const weightKey = `${rowId}:weightPerUnit`;
 											const portionSizeKey = `${rowId}:portionSize`;
-											const caloriesKey = `${rowId}:calories`;
-											const proteinKey = `${rowId}:protein`;
-											const carbsKey = `${rowId}:carbohydrates`;
-											const fatKey = `${rowId}:fat`;
 
 											const weightPerUnit = ingredient.weightPerUnit != null
 												? round(ingredient.unit === 'volume' ? ingredient.weightPerUnit * 100 : ingredient.weightPerUnit, 4)
 												: null;
-											const calories = ingredient.calories;
 											const portionSize = ingredient.portionSize;
-											const protein = ingredient.protein;
-											const carbohydrates = ingredient.carbohydrates;
-											const fat = ingredient.fat;
 											return (
 												<TableRow key={ingredient.id ?? ingredient.name} hover>
 													<TableCell>
@@ -512,98 +466,6 @@ export default function IngredientsPage() {
 														) : portionSize != null ? `${portionSize} ${portionSizeDisplayUnit(ingredient)}` : '-'}
 													</TableCell>
 													<TableCell align="right">
-														{editMode ? (
-															<TextField
-																size="small"
-																type="text"
-																value={getFieldValue(ingredient, 'calories')}
-																onChange={(event) => handleCellChange(ingredient, 'calories', event.target.value)}
-																onBlur={() => handleCellBlur(ingredient, 'calories')}
-																onKeyDown={(event) => {
-																	if (event.key === 'Escape') {
-																		handleCellEscape(ingredient, 'calories');
-																		(event.target as HTMLInputElement).blur();
-																	}
-																}}
-                                                                slotProps={{
-                                                                    input: {
-                                                                        endAdornment: <InputAdornment position="end">kcal</InputAdornment>
-                                                                    }
-                                                                }}
-																disabled={Boolean(savingCell[caloriesKey])}
-															/>
-														) : calories != null ? `${calories} kcal` : '-'}
-													</TableCell>
-													<TableCell align="right">
-														{editMode ? (
-															<TextField
-																size="small"
-																type="text"
-																value={getFieldValue(ingredient, 'protein')}
-																onChange={(event) => handleCellChange(ingredient, 'protein', event.target.value)}
-																onBlur={() => handleCellBlur(ingredient, 'protein')}
-																onKeyDown={(event) => {
-																	if (event.key === 'Escape') {
-																		handleCellEscape(ingredient, 'protein');
-																		(event.target as HTMLInputElement).blur();
-																	}
-																}}
-                                                                slotProps={{
-                                                                    input: {
-                                                                        endAdornment: <InputAdornment position="end">g</InputAdornment>
-                                                                    }
-                                                                }}
-																disabled={Boolean(savingCell[proteinKey])}
-															/>
-														) : protein != null ? `${protein} g` : '-'}
-													</TableCell>
-													<TableCell align="right">
-														{editMode ? (
-															<TextField
-																size="small"
-																type="text"
-																value={getFieldValue(ingredient, 'carbohydrates')}
-																onChange={(event) => handleCellChange(ingredient, 'carbohydrates', event.target.value)}
-																onBlur={() => handleCellBlur(ingredient, 'carbohydrates')}
-																onKeyDown={(event) => {
-																	if (event.key === 'Escape') {
-																		handleCellEscape(ingredient, 'carbohydrates');
-																		(event.target as HTMLInputElement).blur();
-																	}
-																}}
-                                                                slotProps={{
-                                                                    input: {
-                                                                        endAdornment: <InputAdornment position="end">g</InputAdornment>
-                                                                    }
-                                                                }}
-																disabled={Boolean(savingCell[carbsKey])}
-															/>
-														) : carbohydrates != null ? `${carbohydrates} g` : '-'}
-													</TableCell>
-													<TableCell align="right">
-														{editMode ? (
-															<TextField
-																size="small"
-																type="text"
-																value={getFieldValue(ingredient, 'fat')}
-																onChange={(event) => handleCellChange(ingredient, 'fat', event.target.value)}
-																onBlur={() => handleCellBlur(ingredient, 'fat')}
-																onKeyDown={(event) => {
-																	if (event.key === 'Escape') {
-																		handleCellEscape(ingredient, 'fat');
-																		(event.target as HTMLInputElement).blur();
-																	}
-																}}
-                                                                slotProps={{
-                                                                    input: {
-                                                                        endAdornment: <InputAdornment position="end">g</InputAdornment>
-                                                                    }
-                                                                }}
-																disabled={Boolean(savingCell[fatKey])}
-															/>
-														) : fat != null ? `${fat} g` : '-'}
-													</TableCell>
-													<TableCell align="right">
 														<Tooltip title="Ta bort ingrediens">
 															<span>
 																<IconButton
@@ -622,7 +484,7 @@ export default function IngredientsPage() {
 										})}
 										{filteredIngredients.length === 0 && (
 											<TableRow>
-												<TableCell colSpan={11} align="center">
+												<TableCell colSpan={6} align="center">
 													<Typography color="text.secondary">Inga ingredienser hittades</Typography>
 												</TableCell>
 											</TableRow>

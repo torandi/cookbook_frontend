@@ -30,10 +30,6 @@ type IngredientDialogValue = {
 	defaultVolumeInputType?: VolumeType
 	weightPerUnit: string
 	portionSize: string
-	calories: string
-	protein: string
-	carbohydrates: string
-	fat: string
 }
 
 type IngredientCreateDialogProps = {
@@ -51,10 +47,6 @@ function createDefaultDialogValue(initialName = ''): IngredientDialogValue {
 		defaultVolumeInputType: 'dl',
 		weightPerUnit: '',
 		portionSize: '',
-		calories: '',
-		protein: '',
-		carbohydrates: '',
-		fat: '',
 	}
 }
 
@@ -100,12 +92,8 @@ export default function IngredientCreateDialog({
 
 		let weightPerUnit = parseOptionalNumber(dialogValue.weightPerUnit)
 		const portionSize = parseOptionalNumber(dialogValue.portionSize)
-		const calories = parseOptionalNumber(dialogValue.calories)
-		const protein = parseOptionalNumber(dialogValue.protein)
-		const carbohydrates = parseOptionalNumber(dialogValue.carbohydrates)
-		const fat = parseOptionalNumber(dialogValue.fat)
 
-		if (weightPerUnit === null || portionSize === null || calories === null || protein === null || carbohydrates === null || fat === null) {
+		if (weightPerUnit === null || portionSize === null) {
 			setIsSubmitting(false)
 			showErrorAlert('Ange giltiga numeriska värden')
 			return
@@ -123,10 +111,6 @@ export default function IngredientCreateDialog({
 			defaultVolumeInputType: dialogValue.unit === 'volume' ? dialogValue.defaultVolumeInputType : undefined,
 			weightPerUnit,
 			portionSize: portionSize ?? null,
-			calories,
-			protein,
-			carbohydrates,
-			fat,
 		}
 
 		const { data, error } = await createIngredient(newIngredient)
@@ -249,48 +233,7 @@ export default function IngredientCreateDialog({
 										},
 									}}
 								/>
-								<TextField
-									id="ingredient-create-calories"
-									value={dialogValue.calories}
-									onChange={(event) => setDialogValue({ ...dialogValue, calories: event.target.value })}
-									label="Kalorier (per 100g)"
-									slotProps={{
-										input: { endAdornment: <InputAdornment position="end">kcal</InputAdornment> },
-									}}
-								/>
 								</Box>
-								<Typography variant="subtitle2" color="text.secondary">
-									Macros (per 100g)
-								</Typography>
-								<Stack direction="row" spacing={1}>
-									<TextField
-										id="ingredient-create-protein"
-										value={dialogValue.protein}
-										onChange={(event) => setDialogValue({ ...dialogValue, protein: event.target.value })}
-										label="Protein"
-										slotProps={{
-											input: { endAdornment: <InputAdornment position="end">g</InputAdornment> },
-										}}
-									/>
-									<TextField
-										id="ingredient-create-carbohydrates"
-										value={dialogValue.carbohydrates}
-										onChange={(event) => setDialogValue({ ...dialogValue, carbohydrates: event.target.value })}
-										label="Kolhydrater"
-										slotProps={{
-											input: { endAdornment: <InputAdornment position="end">g</InputAdornment> },
-										}}
-									/>
-									<TextField
-										id="ingredient-create-fat"
-										value={dialogValue.fat}
-										onChange={(event) => setDialogValue({ ...dialogValue, fat: event.target.value })}
-										label="Fett"
-										slotProps={{
-											input: { endAdornment: <InputAdornment position="end">g</InputAdornment> },
-										}}
-									/>
-								</Stack>
 							</Stack>
 						</FormControl>
 					</DialogContent>

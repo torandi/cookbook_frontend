@@ -16,10 +16,6 @@ export interface IngredientType extends DbObject {
 	defaultVolumeInputType? : VolumeType
 	weightPerUnit?: number // weight in grams per unit (piece or ml)
 	portionSize?: number | null // size of one portion in g/st/ml depending on unit
-	calories?: number
-	protein?: number
-	carbohydrates?: number
-	fat?: number
 }
 
 // A ingredient entry in a recipe
