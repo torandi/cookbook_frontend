@@ -30,6 +30,7 @@ import RestaurantMenuRoundedIcon from '@mui/icons-material/RestaurantMenuRounded
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import { useRecipes } from '@/app/backend/recipe';
 import { formatTime } from '@/app/utils';
 import TagAutocomplete from '@/app/components/tagAutocomplete';
@@ -364,12 +365,33 @@ function RecipeListContent() {
 											))}
 										</Box>
 									</Box>
-									{(recipe.totalTime != null || recipe.activeTime != null) && (
+									{Boolean(recipe.scores?.length) && (
+										<Stack spacing={0.2} sx={{ alignSelf: 'center', flexShrink: 0, width: { xs: 90, sm: 130 } }}>
+											{recipe.scores?.map(score => (
+												<Typography
+													key={score.id}
+													component="div"
+													variant="caption"
+													color="text.secondary"
+													sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}
+												>
+													<Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+														{score.name}:
+													</Box>
+													<Box component="span" sx={{ ml: 0.5, fontVariantNumeric: 'tabular-nums' }}>{score.score}</Box>
+													<StarRoundedIcon titleAccess="av 5" sx={{ fontSize: '1.25em', ml: 0.25, color: '#faaf00' }} />
+												</Typography>
+											))}
+										</Stack>
+									)}
+									{/* Fixed width, also when empty, keeps the score column aligned between recipes */}
+									{(recipe.totalTime != null || recipe.activeTime != null || Boolean(recipe.scores?.length)) && (
 										<Stack
 											spacing={0.2}
 											sx={{
 												textAlign: 'right',
-												minWidth: { xs: 92, sm: 118 },
+												flexShrink: 0,
+												width: 130,
 												alignSelf: 'center',
 											}}
 										>

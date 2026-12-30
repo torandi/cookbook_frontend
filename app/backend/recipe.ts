@@ -80,7 +80,10 @@ export async function updateRecipeScore(recipeId: number, personId: string, scor
 		{ method: 'PUT' },
 	)
 	if (!result.error) {
-		await mutate(`recipes/${recipeId}/scores`)
+		await Promise.all([
+			mutate(`recipes/${recipeId}/scores`),
+			mutate('recipes/', undefined, { revalidate: true }),
+		])
 	}
 	return result
 }

@@ -49,6 +49,7 @@ export interface RecipeSummaryType extends DbObject {
 	totalTime: number | null;
 	spicy?: number | null;
 	tags?: TagType[];
+	scores?: { id: string; name: string; score: number }[];
 }
 
 export const filterRecipes = (recipes: RecipeSummaryType[], search: string, selectedTags: TagType[]) => {
