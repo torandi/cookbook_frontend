@@ -42,7 +42,7 @@ function RecipeListContent() {
 				title="Receptsamling"
 				filters={filters}
 				onChange={setFilters}
-				actions={
+				expandedActions={
 					<Button size="small" variant="outlined" startIcon={<BookmarkAddOutlinedIcon />}
 						disabled={!valid} onClick={() => setDialogOpen(true)}>
 						Spara som vy

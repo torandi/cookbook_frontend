@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { useState, useMemo, useEffect, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { filterRecipes } from '@/app/types/recipe';	
 import FullCard from '@/app/components/fullcard';
 import { useRouter } from 'next/navigation';
@@ -49,18 +49,24 @@ type RecipeSearchProps = {
 	filters: SearchFilters;
 	onChange: Dispatch<SetStateAction<SearchFilters>>;
 	defaultExpanded?: boolean;
-	// Buttons shown in the header of the search box, also when it is collapsed
+	// Header buttons, also shown when the search box is collapsed
 	actions?: ReactNode;
+	expandedActions?: ReactNode;
 };
 
-export default function RecipeSearch({ title, filters, onChange, defaultExpanded = true, actions }: RecipeSearchProps) {
+export default function RecipeSearch({ title, filters, onChange, defaultExpanded, actions, expandedActions }: RecipeSearchProps) {
 	const router = useRouter();
 	const {
 		search, tagIds, excludedTagIds, cuisineId, minTime, maxTime, activeTime,
 		minSpicy, maxSpicy, minimumScores, sort, groupByCuisine,
 	} = filters;
 	const update = (changes: Partial<SearchFilters>) => onChange(current => ({ ...current, ...changes }));
-	const [expanded, setExpanded] = useState(defaultExpanded);
+	const [expanded, setExpanded] = useState(defaultExpanded ?? false);
+	useEffect(() => {
+		if (defaultExpanded === undefined) {
+			setExpanded(window.matchMedia('(min-width: 600px)').matches);
+		}
+	}, [defaultExpanded]);
 	const [collapsedCuisines, setCollapsedCuisines] = useState<Set<number>>(() => new Set());
 	const { recipes, isLoading, error } = useRecipes();
 	const { tags } = useTags();
@@ -117,10 +123,10 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 			>
 				<Stack>
 					<Stack
-						direction={{ xs: 'column', sm: 'row' }}
+						direction="row"
 						spacing={1.5}
 						sx={{
-							alignItems: { sm: 'center' },
+							alignItems: 'center',
 							justifyContent: 'space-between',
 						}}>
 						<Stack
@@ -321,6 +327,11 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 						<FormControlLabel control={<Switch checked={groupByCuisine}
 							onChange={e => update({ groupByCuisine: e.target.checked })} />} label="Gruppera efter kök" />
 					</Box>
+					{expandedActions && (
+						<Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+							{expandedActions}
+						</Box>
+					)}
 					</Stack>
 					</Collapse>
 				</Stack>
