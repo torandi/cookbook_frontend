@@ -1,6 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { formatQuantity } from './utils.ts'
+import { firstLine, formatQuantity } from './utils.ts'
+
+test('returns only the first trimmed line of a description', () => {
+	assert.equal(firstLine('First line\nSecond line'), 'First line')
+	assert.equal(firstLine('  First line\r\nSecond line'), 'First line')
+	assert.equal(firstLine('Only line'), 'Only line')
+	assert.equal(firstLine(null), '')
+	assert.equal(firstLine(undefined), '')
+})
 
 test('uses decimals when a quantity has no close simple fraction', () => {
 	assert.equal(formatQuantity(0.4, 'st'), '0,4 st')

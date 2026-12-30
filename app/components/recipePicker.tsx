@@ -24,7 +24,7 @@ import { useRecipes } from '@/app/backend/recipe'
 import TagAutocomplete from '@/app/components/tagAutocomplete'
 import { RecipeSummaryType } from '@/app/types/recipe'
 import type { TagType } from '@/app/types/tag'
-import { evalNumberExpression, displayFraction } from '@/app/utils'
+import { evalNumberExpression, displayFraction, firstLine } from '@/app/utils'
 
 type RecipePickerProps = {
 	onSelect: (recipe: RecipeSummaryType | null, priority: number | null) => void
@@ -133,7 +133,7 @@ export function RecipePicker({
 								<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, width: '100%' }}>
 									<ListItemText
 										primary={recipe.name}
-										secondary={recipe.description}
+										secondary={firstLine(recipe.description)}
 									/>
 									{recipe.tags?.length ? (
 										<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>

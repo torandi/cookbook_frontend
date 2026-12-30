@@ -37,7 +37,7 @@ import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import { useRecipes } from '@/app/backend/recipe';
-import { formatTime } from '@/app/utils';
+import { firstLine, formatTime } from '@/app/utils';
 import TagAutocomplete from '@/app/components/tagAutocomplete';
 import CuisineChip from '@/app/components/cuisineChip';
 import { useCuisines } from '@/app/backend/cuisine';
@@ -396,7 +396,7 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 													</span>
 												)}
 											</>}
-											secondary={recipe.description?.trim() ?? ''}
+											secondary={firstLine(recipe.description)}
 											slotProps={{
 												primary: {
 													sx: { fontWeight: 600, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 },

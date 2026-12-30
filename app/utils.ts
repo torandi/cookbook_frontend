@@ -6,6 +6,10 @@ export function containsIgnoreCase(src : string, search: string) : boolean {
 	return src.toLowerCase().search(search.toLowerCase()) != -1;
 }
 
+export function firstLine(description: string | null | undefined): string {
+	return description?.split(/\r\n|\r|\n/, 1)[0]?.trim() ?? ''
+}
+
 // generates range [min, max)
 export function range(min : number, max : number) : number[] {
 	return Array.from(new Array(max - min).keys()).map( num => num + min );
