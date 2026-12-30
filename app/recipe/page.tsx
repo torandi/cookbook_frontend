@@ -5,6 +5,7 @@ import { filterRecipes } from '@/app/types/recipe';
 import FullCard from '@/app/components/fullcard';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -21,6 +22,7 @@ import Autocomplete from '@mui/material/Autocomplete';
 import ButtonBase from '@mui/material/ButtonBase';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
+import Rating from '@mui/material/Rating';
 import Switch from '@mui/material/Switch';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
@@ -49,6 +51,7 @@ function RecipeListContent() {
 	const [maxTime, setMaxTime] = useState('');
 	const [activeTime, setActiveTime] = useState(false);
 	const [spicyRange, setSpicyRange] = useState<{ min: number | null, max: number | null }>({ min: null, max: null });
+	const [minimumScores, setMinimumScores] = useState<Record<string, number | null>>({});
 	const [sort, setSort] = useState<RecipeSort>('random');
 	const [groupByCuisine, setGroupByCuisine] = useState(false);
 	const [collapsedCuisines, setCollapsedCuisines] = useState<Set<number>>(() => new Set());
@@ -57,6 +60,9 @@ function RecipeListContent() {
 	const cuisines = useMemo(() => [...new Map(recipes.map(recipe =>
 		[recipe.cuisine.id, recipe.cuisine]
 	)).values()].sort((a, b) => a.name.localeCompare(b.name, 'sv')), [recipes]);
+	const scorePeople = useMemo(() => [...new Map(
+		recipes.flatMap(recipe => recipe.scores ?? []).map(score => [score.id, score])
+	).values()].sort((a, b) => a.name.localeCompare(b.name, 'sv')), [recipes]);
 
 	// Sync search input if URL param changes (e.g. navigating from global search)
 	useEffect(() => {
@@ -68,11 +74,12 @@ function RecipeListContent() {
 	const filtered = timeRange.valid && spicyRangeValid
 		? refineRecipeSearch(filterRecipes(recipes, search, selectedTags), randomOrder, {
 			excludedTags, cuisineId, minTime: timeRange.min, maxTime: timeRange.max,
-			activeTime, minSpicy: spicyRange.min, maxSpicy: spicyRange.max, sort, groupByCuisine,
+			activeTime, minSpicy: spicyRange.min, maxSpicy: spicyRange.max, minimumScores, sort, groupByCuisine,
 		})
 		: [];
 	const totalCount = recipes.length;
 	const filteredCount = filtered.length;
+	const hasMinimumScoreFilter = Object.values(minimumScores).some(score => score !== null);
 
 	const updateSpicyRange = (bound: 'min' | 'max', value: number | null) => {
 		setSpicyRange(current => ({ ...current, [bound]: value }));
@@ -247,6 +254,35 @@ function RecipeListContent() {
 							</Box>
 						))}
 					</Box>
+					{scorePeople.length > 0 && (
+						<Box>
+							<Tooltip title="Klicka på en stjärna för att filtrera" describeChild>
+								<Typography variant="caption" color="text.secondary">Betyg</Typography>
+							</Tooltip>
+							<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+								{scorePeople.map(person => (
+									<Box key={person.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+										<Typography>{person.name}</Typography>
+										<Rating
+											name={`minimum-score-${person.id}`}
+											value={minimumScores[person.id] ?? null}
+											getLabelText={value => `${person.name}: minst ${value} av 5`}
+											onChange={(_, value) => setMinimumScores(current => ({
+												...current,
+												[person.id]: value,
+											}))}
+										/>
+									</Box>
+								))}
+								<Button
+									disabled={!hasMinimumScoreFilter}
+									onClick={() => setMinimumScores({})}
+								>
+									Rensa
+								</Button>
+							</Box>
+						</Box>
+					)}
 					{!timeRange.valid && (
 						<Alert severity="error">
 							Ange giltiga heltal för tid och kontrollera att från inte är större än till.

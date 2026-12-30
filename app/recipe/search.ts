@@ -11,6 +11,7 @@ export type RecipeSearchOptions = {
 	activeTime: boolean
 	minSpicy: number | null
 	maxSpicy: number | null
+	minimumScores: Record<string, number | null>
 	sort: RecipeSort
 	groupByCuisine: boolean
 }
@@ -60,6 +61,9 @@ export function refineRecipeSearch(
 		(options.cuisineId === null || recipe.cuisine.id === options.cuisineId) &&
 		inRange(options.activeTime ? recipe.activeTime : recipe.totalTime, options.minTime, options.maxTime) &&
 		inRange(recipe.spicy ?? 0, options.minSpicy, options.maxSpicy) &&
+		Object.entries(options.minimumScores).every(([personId, minimum]) =>
+			minimum === null || recipe.scores?.some(score => score.id === personId && score.score >= minimum)
+		) &&
 		!options.excludedTags.some(tag => recipe.tags?.some(recipeTag => recipeTag.id === tag.id))
 	)
 
