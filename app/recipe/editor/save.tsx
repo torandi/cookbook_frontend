@@ -17,9 +17,14 @@ export const SaveButton = ({ recipeId }: { recipeId?: number }) => {
 
 	const saveRecipe = async () => {
 		const data = getData();
+		if (!data.cuisine) {
+			showErrorAlert('Välj ett kök för receptet', 10000)
+			return
+		}
+		const recipe = { ...data, cuisine: data.cuisine }
 		const { data: recipeData, error, errorDetail } = recipeId != undefined
-			? await updateRecipe(recipeId, data)
-			: await addRecipe(data);
+			? await updateRecipe(recipeId, recipe)
+			: await addRecipe(recipe);
 
 		if (recipeData) {
 			clearRecipeDraft(recipeId)

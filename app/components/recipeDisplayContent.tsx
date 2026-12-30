@@ -21,6 +21,7 @@ import { TagType } from '@/app/types/tag'
 
 import FullCard from '@/app/components/fullcard'
 import MarkdownText from '@/app/components/markdownText'
+import CuisineChip from '@/app/components/cuisineChip'
 
 import { useWakeLock } from 'react-screen-wake-lock'
 
@@ -206,7 +207,7 @@ function IngredientItem({ ingredient, showWeight, index }: { ingredient: any, sh
 
 function Tags({ tags }: { tags?: TagType[] }) {
 	return tags?.length ? (
-		<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
+		<>
 			{tags.map((tag) => (
 				<Chip
 					key={tag.id}
@@ -218,7 +219,7 @@ function Tags({ tags }: { tags?: TagType[] }) {
 					}}
 				/>
 			))}
-		</Box>
+		</>
 	) : null
 }
 
@@ -301,7 +302,10 @@ export default function RecipeDisplayContent({
 						<Typography variant="h4" component="h1" sx={{ mb: 1 }}>
 							{recipe.name}
 						</Typography>
-						<Tags tags={recipe.tags} />
+						<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
+							<CuisineChip cuisine={recipe.cuisine} />
+							<Tags tags={recipe.tags} />
+						</Box>
 						{recipe.description?.trim() ? (
 							<Box sx={{ mt: 1 }}>
 								<MarkdownText text={recipe.description} />

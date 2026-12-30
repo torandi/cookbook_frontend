@@ -24,6 +24,7 @@ import { useRecipes } from '@/app/backend/recipe';
 import { formatTime } from '@/app/utils';
 import TagAutocomplete from '@/app/components/tagAutocomplete';
 import type { TagType } from '@/app/types/tag';
+import CuisineChip from '@/app/components/cuisineChip';
 
 function RecipeListContent() {
 	const searchParams = useSearchParams();
@@ -187,21 +188,20 @@ function RecipeListContent() {
 												},
 											}}
 										/>
-										{recipe.tags?.length ? (
-											<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
-												{recipe.tags.map(tag => (
-													<Chip
-														key={tag.id}
-														label={tag.name}
-														size="small"
-														sx={{
-															backgroundColor: tag.color,
-															color: (theme) => theme.palette.getContrastText(tag.color),
-														}}
-													/>
-												))}
-											</Box>
-										) : null}
+										<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+											<CuisineChip cuisine={recipe.cuisine} />
+											{recipe.tags?.map(tag => (
+												<Chip
+													key={tag.id}
+													label={tag.name}
+													size="small"
+													sx={{
+														backgroundColor: tag.color,
+														color: (theme) => theme.palette.getContrastText(tag.color),
+													}}
+												/>
+											))}
+										</Box>
 									</Box>
 									{(recipe.totalTime != null || recipe.activeTime != null) && (
 										<Stack

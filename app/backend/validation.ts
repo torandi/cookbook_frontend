@@ -38,6 +38,7 @@ function toValidationIssues(value: unknown): FastApiValidationIssue[] | null {
 function recipeFieldLabel(field: string): string {
 	const labels: Record<string, string> = {
 		name: 'namn',
+		cuisine: 'kök',
 		description: 'beskrivning',
 		portions: 'portioner',
 		portionName: 'portionsnamn',

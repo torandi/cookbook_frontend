@@ -1,6 +1,7 @@
 import { DbObject } from '@/app/types/dbobject';
 import { RecipeIngredientType } from '@/app/types/ingredient';
 import { TagType } from '@/app/types/tag';
+import type { Cuisine } from '@/app/backend/cuisine';
 
 import { matchSorter } from 'match-sorter';
 
@@ -20,6 +21,7 @@ export interface RecipeType extends DbObject {
 	defaultWeight: boolean;
 	portions: number | null;
 	portionName: string;
+	cuisine: Cuisine;
 	activeTime: number | null;
 	totalTime: number | null;
 	ingredients : IngredientGroupType[];
@@ -41,6 +43,7 @@ export type RecipeBackendType = Omit<RecipeType, 'subRecipes'> & {
 export interface RecipeSummaryType extends DbObject {
 	name : string;
 	description: string;
+	cuisine: Cuisine;
 	activeTime: number | null;
 	totalTime: number | null;
 	tags?: TagType[];
@@ -51,7 +54,7 @@ export const filterRecipes = (recipes: RecipeSummaryType[], search: string, sele
 		recipes,
 		search,
 		{
-			keys: ['name', 'description'],
+			keys: ['name', 'description', 'cuisine.name'],
 			threshold: matchSorter.rankings.CONTAINS,
 			baseSort: (a, b) => String(a.rankedValue).localeCompare(String(b.rankedValue), "sv"),
 		}

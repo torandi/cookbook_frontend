@@ -7,7 +7,10 @@ import { useShallow } from 'zustand/react/shallow'
 import { capitalize, intOrDefault, parseTime } from '@/app/utils'
 
 import TagAutocomplete from '@/app/components/tagAutocomplete'
+import { addCuisine, useCuisines, type Cuisine } from '@/app/backend/cuisine'
+import { showErrorAlert } from '@/app/ui/alert-state'
 
+import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
@@ -27,6 +30,7 @@ export const RecipeInfoInput = () => {
 		 totalTime: state.recipe.totalTime,
 		 portionName: state.recipe.portionName,
 		 tags: state.recipe.tags,
+		 cuisine: state.recipe.cuisine,
 		}))
 	)
 	const setName = useRecipeEditorStore( state => state.setName )
@@ -37,6 +41,9 @@ export const RecipeInfoInput = () => {
 	const setTotalTime = useRecipeEditorStore( state => state.setTotalTime );
 	const setDefaultWeight = useRecipeEditorStore( state => state.setDefaultWeight )
 	const setTags = useRecipeEditorStore( state => state.setTags )
+	const setCuisine = useRecipeEditorStore( state => state.setCuisine )
+	const { cuisines, isLoading, error } = useCuisines()
+	const filter = createFilterOptions<Cuisine & { inputValue?: string }>()
 
 	// todo: category etc, probably in a different component
 	return (
@@ -85,7 +92,7 @@ export const RecipeInfoInput = () => {
 					sx={{ mt: 2, width: '100%' }}
 				/>
 			</Box>
-			<Box sx={{my: 2}} className="flex flex-row gap-2">
+			<Box sx={{my: 2}} className="flex flex-row flex-wrap gap-2">
 				<Tooltip
 					title="Timmar kan anges genom format 1h20m (både h och m måste anges">
 					<TextField
@@ -120,6 +127,36 @@ export const RecipeInfoInput = () => {
 						}}
 					/>
 				</Tooltip>
+
+				<Autocomplete<Cuisine & { inputValue?: string }>
+					sx={{ minWidth: 200 }}
+					options={cuisines}
+					value={recipeInfo.cuisine ?? null}
+					loading={isLoading}
+					isOptionEqualToValue={(option, value) => option.id === value.id}
+					getOptionLabel={(option) => option.name}
+					filterOptions={(options, params) => {
+						const filtered = filter(options, params)
+						const name = params.inputValue.trim()
+						if (name && !options.some(option => option.name.toLowerCase() === name.toLowerCase())) {
+							filtered.push({ id: -1, name: `Skapa "${name}"`, inputValue: name })
+						}
+						return filtered
+					}}
+					onChange={async (_event, value) => {
+						if (value?.inputValue) {
+							const result = await addCuisine(value.inputValue)
+							if (result.data) setCuisine(result.data)
+							else showErrorAlert(result.error ?? 'Kunde inte skapa kök', 10000)
+						} else {
+							setCuisine(value)
+						}
+					}}
+					renderInput={(params) => (
+						<TextField {...params} label="Kök" required error={!!error}
+							helperText={error ? 'Kunde inte hämta kök' : undefined} />
+					)}
+				/>
 
 				<TagAutocomplete
 					className="w-1/2 xl:w-full"

@@ -411,6 +411,10 @@ export const IngredientsInput = () => {
 	const instructionGroupOrder = useRecipeEditorStore((state) => state.instructionGroupOrder)
 
 	const onExtractGroup = (ingredientGroupId: number, instructionGroupId: number | null, proportions: number, portions: number) => {
+		if (!recipe.cuisine) {
+			showErrorAlert('Välj ett kök innan du skapar ett subrecept', 10000)
+			return
+		}
 		const ingredientGroup = getIngredientGroup(ingredientGroupId)
 		ingredientGroup.name = null; // remove name (handled by recipe name)
 
@@ -432,6 +436,7 @@ export const IngredientsInput = () => {
 			defaultWeight: recipe.defaultWeight,
 			portions: portions,
 			portionName: "portioner",
+			cuisine: recipe.cuisine,
 			activeTime: null,
 			totalTime: null,
 			ingredients: [ ingredientGroup ],
@@ -448,6 +453,7 @@ export const IngredientsInput = () => {
 						id: recipeData.id,
 						name: recipeData.name,
 						description: recipeData.description,
+						cuisine: recipeData.cuisine,
 						activeTime: recipeData.activeTime,
 						totalTime: recipeData.totalTime
 					}])
