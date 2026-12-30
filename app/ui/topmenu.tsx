@@ -11,6 +11,7 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import MenuIcon from '@mui/icons-material/Menu';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import Image from 'next/image';
 
 import { useAuthState } from '../backend/auth';
@@ -24,19 +25,23 @@ type Page = {
 const pages: Page[] = [
   { url: '/recipe', title: 'Recept', mobileVisible: true },
   { url: '/recipe/add', title: 'Nytt recept', mobileVisible: true },
+  { url: '/plan', title: 'Planering', mobileVisible: true },
+]
+
+const submenuPages: Page[] = [
   { url: '/ingredients', title: 'Ingredienser', mobileVisible: false },
   { url: '/tags', title: 'Taggar', mobileVisible: false },
   { url: '/cuisines', title: 'Kök', mobileVisible: false },
-  { url: '/plan', title: 'Planering', mobileVisible: true },
 ]
 
 export default function TopMenu() {
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [submenuAnchor, setSubmenuAnchor] = useState<null | HTMLElement>(null);
   const isMobileMenuOpen = Boolean(menuAnchor);
+  const isSubmenuOpen = Boolean(submenuAnchor);
   const isAuthenticated = useAuthState();
 
   const mobileVisiblePages = pages.filter((page) => page.mobileVisible);
-  const mobileDropdownPages = pages.filter((page) => !page.mobileVisible);
 
   const openMobileMenu = (event: React.MouseEvent<HTMLElement>) => {
     setMenuAnchor(event.currentTarget);
@@ -44,6 +49,14 @@ export default function TopMenu() {
 
   const closeMobileMenu = () => {
     setMenuAnchor(null);
+  };
+
+  const openSubmenu = (event: React.MouseEvent<HTMLElement>) => {
+    setSubmenuAnchor(event.currentTarget);
+  };
+
+  const closeSubmenu = () => {
+    setSubmenuAnchor(null);
   };
 
   return (
@@ -75,6 +88,41 @@ export default function TopMenu() {
                         {page.title}
                       </Button>
                     ))}
+                    <Button
+                      color="inherit"
+                      aria-controls={isSubmenuOpen ? 'topmenu-desktop-submenu' : undefined}
+                      aria-haspopup="true"
+                      aria-expanded={isSubmenuOpen ? 'true' : undefined}
+                      onClick={openSubmenu}
+                      endIcon={<ArrowDropDownIcon />}
+                    >
+                      Mer
+                    </Button>
+                    <Menu
+                      id="topmenu-desktop-submenu"
+                      anchorEl={submenuAnchor}
+                      open={isSubmenuOpen}
+                      onClose={closeSubmenu}
+                      anchorOrigin={{
+                        vertical: 'bottom',
+                        horizontal: 'left',
+                      }}
+                      transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'left',
+                      }}
+                    >
+                      {submenuPages.map((page: Page) => (
+                        <MenuItem
+                          key={page.url}
+                          component="a"
+                          href={page.url}
+                          onClick={closeSubmenu}
+                        >
+                          {page.title}
+                        </MenuItem>
+                      ))}
+                    </Menu>
                   </Box>
 
                   {/* small screen menu */}
@@ -120,14 +168,18 @@ export default function TopMenu() {
                       }}
                       keepMounted
                     >
-                      {mobileDropdownPages.map((page: Page) => (
-                        <MenuItem key={page.url}>
-                          <Button
-                            href={page.url}
-                            onClick={closeMobileMenu}
-                          >
-                            {page.title}
-                          </Button>
+                      <MenuItem disabled sx={{ opacity: 1, fontWeight: 600 }}>
+                        Mer
+                      </MenuItem>
+                      {submenuPages.map((page: Page) => (
+                        <MenuItem
+                          key={page.url}
+                          component="a"
+                          href={page.url}
+                          onClick={closeMobileMenu}
+                          sx={{ pl: 4 }}
+                        >
+                          {page.title}
                         </MenuItem>
                       ))}
                     </Menu>
