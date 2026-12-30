@@ -435,6 +435,7 @@ export const IngredientsInput = () => {
 			description: "",
 			defaultWeight: recipe.defaultWeight,
 			portions: portions,
+			portionStep: 1,
 			portionName: "portioner",
 			cuisine: recipe.cuisine,
 			activeTime: null,

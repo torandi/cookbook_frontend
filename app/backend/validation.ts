@@ -41,6 +41,7 @@ function recipeFieldLabel(field: string): string {
 		cuisine: 'kök',
 		description: 'beskrivning',
 		portions: 'portioner',
+		portionStep: 'portionssteg',
 		portionName: 'portionsnamn',
 		activeTime: 'aktiv tid',
 		totalTime: 'total tid',

@@ -17,6 +17,7 @@ import RemoveIcon from '@mui/icons-material/Remove'
 
 import { capitalize, formatQuantity, formatTime } from '@/app/utils'
 import { IngredientGroupType, InstructionGroupType, RecipeType } from '@/app/types/recipe'
+import { adjustPortions } from '@/app/recipe/portions'
 import { TagType } from '@/app/types/tag'
 
 import FullCard from '@/app/components/fullcard'
@@ -339,7 +340,7 @@ export default function RecipeDisplayContent({
 							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 								<IconButton
 									aria-label="Minska portioner"
-									onClick={() => setPortions(Math.max(1, currentPortions - 1))}
+									onClick={() => setPortions(adjustPortions(currentPortions, recipe.portionStep, -1))}
 									disabled={currentPortions <= 1}
 								>
 									<RemoveIcon />
@@ -349,7 +350,7 @@ export default function RecipeDisplayContent({
 								</Typography>
 								<IconButton
 									aria-label="Öka portioner"
-									onClick={() => setPortions(currentPortions + 1)}
+									onClick={() => setPortions(adjustPortions(currentPortions, recipe.portionStep, 1))}
 								>
 									<AddIcon />
 								</IconButton>

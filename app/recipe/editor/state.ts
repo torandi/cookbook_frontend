@@ -10,10 +10,11 @@ import { omit } from '@/app/utils'
 
 export type RecipeInputIngredientType = Omit<RecipeIngredientType, 'quantity'> & { quantity: number | null | string }
 
-export type RecipeInputType = Omit<RecipeType, 'activeTime' | 'totalTime' | 'ingredients' | 'instructions' | 'cuisine'> & {
+export type RecipeInputType = Omit<RecipeType, 'activeTime' | 'totalTime' | 'ingredients' | 'instructions' | 'cuisine' | 'portionStep'> & {
 	activeTime: number | null | string
 	totalTime: number | null | string
 	cuisine: Cuisine | null
+	portionStep: number | null
 }
 
 export const defaultIngredientEntry : RecipeInputIngredientType = {
@@ -30,6 +31,7 @@ const defaultRecipeState: RecipeInputType = {
 	name: '',
 	description: '',
 	portions: 4,
+	portionStep: 1,
 	defaultWeight: false,
 	portionName: 'portioner',
 	totalTime: null,
@@ -111,6 +113,7 @@ interface RecipeSlice {
 	setName: (title: string) => void
 	setDescription: (description: string) => void
 	setPortions: (count: number | null) => void
+	setPortionStep: (step: number | null) => void
 	setPortionName: (name : string) => void
 	setDefaultWeight: (value : boolean) => void
 	setActiveTime: (time : number | null | string) => void
@@ -123,7 +126,7 @@ interface RecipeSlice {
 }
 
 interface ReadSlice {
-	getForBackend: () => Omit<RecipeBackendType, 'cuisine'> & { cuisine: Cuisine | null }
+	getForBackend: () => Omit<RecipeBackendType, 'cuisine' | 'portionStep'> & { cuisine: Cuisine | null, portionStep: number | null }
 	getIngredientGroup: (groupId: number) => IngredientGroupType
 	getInstructionGroup: (groupId: number) => InstructionGroupType
 }
@@ -357,6 +360,12 @@ const createRecipeSlice : StateCreator<
 			recipe: {
 				...state.recipe,
 				portions: count,
+			}
+		})),
+		setPortionStep: (step: number | null) => set(state => ({
+			recipe: {
+				...state.recipe,
+				portionStep: step,
 			}
 		})),
 		setPortionName: (name: string) => set( state => ({

@@ -27,6 +27,7 @@ export const RecipeInfoInput = () => {
 		 name: state.recipe.name,
 		 description: state.recipe.description,
 		 portions: state.recipe.portions,
+		 portionStep: state.recipe.portionStep,
 		 defaultWeight: state.recipe.defaultWeight,
 		 activeTime: state.recipe.activeTime,
 		 totalTime: state.recipe.totalTime,
@@ -39,6 +40,7 @@ export const RecipeInfoInput = () => {
 	const setName = useRecipeEditorStore( state => state.setName )
 	const setDescription = useRecipeEditorStore( state => state.setDescription )
 	const setPortions = useRecipeEditorStore( state => state.setPortions )
+	const setPortionStep = useRecipeEditorStore( state => state.setPortionStep )
 	const setPortionName = useRecipeEditorStore( state => state.setPortionName )
 	const setActiveTime = useRecipeEditorStore( state => state.setActiveTime );
 	const setTotalTime = useRecipeEditorStore( state => state.setTotalTime );
@@ -77,6 +79,15 @@ export const RecipeInfoInput = () => {
 					value={ recipeInfo.portionName }
 					sx={{ flex: '0 1 130px', minWidth: 100 }}
 					onChange={ (event) => setPortionName(event.target.value) }
+				/>
+				<TextField
+					label="Portionssteg"
+					type="number"
+					value={recipeInfo.portionStep ?? ''}
+					onChange={(event) => setPortionStep(event.target.value === '' ? null : Number(event.target.value))}
+					error={recipeInfo.portionStep === null || !Number.isInteger(recipeInfo.portionStep) || recipeInfo.portionStep < 1}
+					sx={{ flex: '0 1 130px', minWidth: 100 }}
+					slotProps={{ htmlInput: { min: 1, step: 1 } }}
 				/>
 				<Box
 					component="fieldset"

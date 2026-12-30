@@ -21,7 +21,11 @@ export const SaveButton = ({ recipeId }: { recipeId?: number }) => {
 			showErrorAlert('Välj ett kök för receptet', 10000)
 			return
 		}
-		const recipe = { ...data, cuisine: data.cuisine }
+		if (data.portionStep === null || !Number.isInteger(data.portionStep) || data.portionStep < 1) {
+			showErrorAlert('Portionssteg måste vara ett heltal på minst 1', 10000)
+			return
+		}
+		const recipe = { ...data, cuisine: data.cuisine, portionStep: data.portionStep }
 		const { data: recipeData, error, errorDetail } = recipeId != undefined
 			? await updateRecipe(recipeId, recipe)
 			: await addRecipe(recipe);

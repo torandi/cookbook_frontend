@@ -20,6 +20,7 @@ export interface RecipeType extends DbObject {
 	description: string;
 	defaultWeight: boolean;
 	portions: number | null;
+	portionStep: number;
 	portionName: string;
 	cuisine: Cuisine;
 	activeTime: number | null;

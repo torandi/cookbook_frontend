@@ -23,6 +23,9 @@ export function loadRecipeDraft(key: string): RecipeEditorDraft | null {
 			return null;
 		}
 
+		if (parsed.recipe.portionStep === undefined) {
+			parsed.recipe.portionStep = 1;
+		}
 		return parsed;
 	} catch {
 		return null;
