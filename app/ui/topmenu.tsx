@@ -26,6 +26,7 @@ const pages: Page[] = [
   { url: '/recipe/add', title: 'Nytt recept', mobileVisible: true },
   { url: '/ingredients', title: 'Ingredienser', mobileVisible: false },
   { url: '/tags', title: 'Taggar', mobileVisible: false },
+  { url: '/cuisines', title: 'Kök', mobileVisible: false },
   { url: '/plan', title: 'Planering', mobileVisible: true },
 ]
 
