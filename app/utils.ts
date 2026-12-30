@@ -110,7 +110,7 @@ export function formatQuantity(value?: number | null, unit?: string | null) {
 	const whole = Math.floor(absoluteValue)
 	const fractionalPart = absoluteValue - whole
 
-	if (fractionalPart < 0.02) {
+	if (fractionalPart < 0.02 && (whole > 0 || value === 0)) {
 		return `${whole} ${unit}`
 	}
 
@@ -131,7 +131,10 @@ export function formatQuantity(value?: number | null, unit?: string | null) {
 	}
 
 	if (bestNumerator === 0 || bestError > 0.06) {
-		return `${Math.round(value)} ${unit}`
+		return `${new Intl.NumberFormat('sv-SE', absoluteValue < 0.01
+			? { maximumSignificantDigits: 2 }
+			: { maximumFractionDigits: 2 }
+		).format(value)} ${unit}`
 	}
 
 	if (bestNumerator === bestDenominator) {
