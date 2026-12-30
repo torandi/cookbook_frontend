@@ -177,11 +177,18 @@ function RecipeListContent() {
 								>
 									<Box sx={{ minWidth: 0, flex: 1 }}>
 										<ListItemText
-											primary={recipe.name}
+											primary={<>
+												{recipe.name}
+												{recipe.spicy != null && recipe.spicy > 0 && (
+													<span role="img" aria-label={`Hetta ${recipe.spicy} av 3`}>
+														{'🌶️'.repeat(recipe.spicy)}
+													</span>
+												)}
+											</>}
 											secondary={recipe.description?.trim() ?? ''}
 											slotProps={{
 												primary: {
-													sx: { fontWeight: 600 },
+													sx: { fontWeight: 600, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 },
 												},
 												secondary: {
 													sx: { color: 'text.secondary' },

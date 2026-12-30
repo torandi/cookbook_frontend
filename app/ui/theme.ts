@@ -1,9 +1,23 @@
 'use client';
 import { createTheme } from '@mui/material/styles';
+import { red } from '@mui/material/colors';
 import NextLink from 'next/link';
+
+declare module '@mui/material/styles' {
+	interface Palette {
+		spicy: { main: string };
+	}
+
+	interface PaletteOptions {
+		spicy?: { main: string };
+	}
+}
 
 export const theme = createTheme({
 	palette: {
+		spicy: {
+			main: red[700],
+		},
 		primary: {
 			main: '#3b82f6',
 			light: '#93c5fd',

@@ -22,6 +22,7 @@ import { TagType } from '@/app/types/tag'
 import FullCard from '@/app/components/fullcard'
 import MarkdownText from '@/app/components/markdownText'
 import CuisineChip from '@/app/components/cuisineChip'
+import SpicyChips from '@/app/components/spicyChips'
 
 import { useWakeLock } from 'react-screen-wake-lock'
 
@@ -305,6 +306,13 @@ export default function RecipeDisplayContent({
 						<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
 							<CuisineChip cuisine={recipe.cuisine} />
 							<Tags tags={recipe.tags} />
+							{recipe.spicy != null ? (
+								recipe.spicy === 0 ? (
+									<Chip label="Ingen hetta" size="small" variant="outlined" />
+								) : (
+									<SpicyChips spicy={recipe.spicy} />
+								)
+							) : null}
 						</Box>
 						{recipe.description?.trim() ? (
 							<Box sx={{ mt: 1 }}>

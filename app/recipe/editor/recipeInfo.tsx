@@ -17,6 +17,8 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import InputAdornment from '@mui/material/InputAdornment';
+import Chip from '@mui/material/Chip';
+import { alpha } from '@mui/material/styles';
 
 export const RecipeInfoInput = () => {
 	const recipeInfo = useRecipeEditorStore(
@@ -28,6 +30,7 @@ export const RecipeInfoInput = () => {
 		 defaultWeight: state.recipe.defaultWeight,
 		 activeTime: state.recipe.activeTime,
 		 totalTime: state.recipe.totalTime,
+		 spicy: state.recipe.spicy,
 		 portionName: state.recipe.portionName,
 		 tags: state.recipe.tags,
 		 cuisine: state.recipe.cuisine,
@@ -40,6 +43,7 @@ export const RecipeInfoInput = () => {
 	const setActiveTime = useRecipeEditorStore( state => state.setActiveTime );
 	const setTotalTime = useRecipeEditorStore( state => state.setTotalTime );
 	const setDefaultWeight = useRecipeEditorStore( state => state.setDefaultWeight )
+	const setSpicy = useRecipeEditorStore( state => state.setSpicy )
 	const setTags = useRecipeEditorStore( state => state.setTags )
 	const setCuisine = useRecipeEditorStore( state => state.setCuisine )
 	const { cuisines, isLoading, error } = useCuisines()
@@ -51,18 +55,17 @@ export const RecipeInfoInput = () => {
 			<Box className="flex flex-row flex-wrap gap-2">
 				<TextField
 					label="Namn"
-					className="w-1/2"
+					sx={{ flex: '1 1 220px', minWidth: 0 }}
 					value={ recipeInfo.name ?? "" }
 					onChange={ (event) => setName(event.target.value) }
 				/>
 				<TextField
 					label={ capitalize(recipeInfo.portionName) }
 					value={ recipeInfo.portions ?? "" }
-					className="w-1/8"
 					onChange={ (event) => {
 						setPortions(intOrDefault(event.target.value, null))
 					}}
-					sx={{mx: 2}}
+					sx={{ flex: '0 1 100px', minWidth: 80 }}
 					slotProps={{
 						htmlInput: {
 							className: 'text-right'
@@ -72,9 +75,45 @@ export const RecipeInfoInput = () => {
 				<TextField
 					label="Portions-enhet"
 					value={ recipeInfo.portionName }
-					className="w-1/8"
+					sx={{ flex: '0 1 130px', minWidth: 100 }}
 					onChange={ (event) => setPortionName(event.target.value) }
 				/>
+				<Box
+					component="fieldset"
+					sx={{
+						m: 0,
+						px: 1.5,
+						pb: 0,
+						pt: 0,
+						height: 56,
+						border: 1,
+						borderColor: 'action.disabled',
+						borderRadius: 1,
+						minWidth: 'max-content',
+					}}
+				>
+					<Box component="legend" sx={{ px: 0.5, typography: 'caption', color: 'text.secondary' }}>
+						Hetta
+					</Box>
+					<Box sx={{ display: 'flex', gap: 0.5 }}>
+						{[1, 2, 3].map((level) => (
+							<Chip
+								key={level}
+								label="🌶️"
+								clickable
+								variant="outlined"
+								sx={(theme) => (recipeInfo.spicy ?? 0) >= level ? {
+									backgroundColor: alpha(theme.palette.spicy.main, 0.22),
+									borderColor: theme.palette.spicy.main,
+									'&:hover': { backgroundColor: alpha(theme.palette.spicy.main, 0.3) },
+								} : {}}
+								size="small"
+								onClick={() => setSpicy(recipeInfo.spicy === level ? null : level)}
+								aria-label={`Hetta ${level} av 3`}
+							/>
+						))}
+					</Box>
+				</Box>
 				<Tooltip title="Ställer in om receptet ska visas som gram eller volymmått som standard">
 					<FormControlLabel control={
 						<Switch

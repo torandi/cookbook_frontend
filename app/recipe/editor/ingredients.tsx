@@ -439,6 +439,7 @@ export const IngredientsInput = () => {
 			cuisine: recipe.cuisine,
 			activeTime: null,
 			totalTime: null,
+			spicy: null,
 			ingredients: [ ingredientGroup ],
 			instructions: [ instructionGroup ].filter(g => g !== null),
 			subRecipes: [],

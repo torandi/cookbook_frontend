@@ -24,6 +24,7 @@ export interface RecipeType extends DbObject {
 	cuisine: Cuisine;
 	activeTime: number | null;
 	totalTime: number | null;
+	spicy: number | null;
 	ingredients : IngredientGroupType[];
 	instructions : InstructionGroupType[];
 	subRecipes: RecipeType[];
@@ -46,6 +47,7 @@ export interface RecipeSummaryType extends DbObject {
 	cuisine: Cuisine;
 	activeTime: number | null;
 	totalTime: number | null;
+	spicy?: number | null;
 	tags?: TagType[];
 }
 

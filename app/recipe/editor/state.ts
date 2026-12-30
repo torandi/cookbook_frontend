@@ -34,6 +34,7 @@ const defaultRecipeState: RecipeInputType = {
 	portionName: 'portioner',
 	totalTime: null,
 	activeTime: null,
+	spicy: null,
 	subRecipes: [],
 	tags: [],
 	cuisine: null,
@@ -114,6 +115,7 @@ interface RecipeSlice {
 	setDefaultWeight: (value : boolean) => void
 	setActiveTime: (time : number | null | string) => void
 	setTotalTime: (time : number | null | string) => void
+	setSpicy: (value: number | null) => void
 	setSubRecipes: (subRecipes: RecipeSummaryType[]) => void
 	setSubRecipeProportions: (proportions: number[]) => void
 	setTags: (tags: TagType[]) => void
@@ -379,6 +381,12 @@ const createRecipeSlice : StateCreator<
 			recipe: {
 				...state.recipe,
 				defaultWeight: value,
+			}
+		})),
+		setSpicy: (value: number | null) => set(state => ({
+			recipe: {
+				...state.recipe,
+				spicy: value,
 			}
 		})),
 		setSubRecipes: (subRecipes: RecipeSummaryType[]) => set( state => ({
