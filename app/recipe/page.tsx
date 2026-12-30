@@ -23,6 +23,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
 import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Tooltip from '@mui/material/Tooltip';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import RestaurantMenuRoundedIcon from '@mui/icons-material/RestaurantMenuRounded';
@@ -46,8 +47,7 @@ function RecipeListContent() {
 	const [minTime, setMinTime] = useState('');
 	const [maxTime, setMaxTime] = useState('');
 	const [activeTime, setActiveTime] = useState(false);
-	const [minSpicy, setMinSpicy] = useState('');
-	const [maxSpicy, setMaxSpicy] = useState('');
+	const [spicyRange, setSpicyRange] = useState<{ min: number | null, max: number | null }>({ min: null, max: null });
 	const [sort, setSort] = useState<RecipeSort>('random');
 	const [groupByCuisine, setGroupByCuisine] = useState(false);
 	const [collapsedCuisines, setCollapsedCuisines] = useState<Set<number>>(() => new Set());
@@ -63,8 +63,8 @@ function RecipeListContent() {
 	}, [searchParams]);
 
 	const timeRange = parseRange(minTime, maxTime);
-	const spicyRange = parseRange(minSpicy, maxSpicy, 3);
-	const filtered = timeRange.valid && spicyRange.valid
+	const spicyRangeValid = spicyRange.min === null || spicyRange.max === null || spicyRange.min <= spicyRange.max;
+	const filtered = timeRange.valid && spicyRangeValid
 		? refineRecipeSearch(filterRecipes(recipes, search, selectedTags), randomOrder, {
 			excludedTags, cuisineId, minTime: timeRange.min, maxTime: timeRange.max,
 			activeTime, minSpicy: spicyRange.min, maxSpicy: spicyRange.max, sort, groupByCuisine,
@@ -72,6 +72,10 @@ function RecipeListContent() {
 		: [];
 	const totalCount = recipes.length;
 	const filteredCount = filtered.length;
+
+	const updateSpicyRange = (bound: 'min' | 'max', value: number | null) => {
+		setSpicyRange(current => ({ ...current, [bound]: value }));
+	};
 
 	const toggleCuisine = (id: number) => {
 		setCollapsedCuisines(current => {
@@ -215,17 +219,41 @@ function RecipeListContent() {
 							</ToggleButton>
 						</Tooltip>
 					</Box>
-					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-						<TextField label="Hetta från" type="number" size="small" value={minSpicy}
-							onChange={e => setMinSpicy(e.target.value)} error={!spicyRange.valid}
-							slotProps={{ htmlInput: { min: 0, max: 3, step: 1 } }} sx={{ width: 120 }} />
-						<TextField label="Hetta till" type="number" size="small" value={maxSpicy}
-							onChange={e => setMaxSpicy(e.target.value)} error={!spicyRange.valid}
-							slotProps={{ htmlInput: { min: 0, max: 3, step: 1 } }} sx={{ width: 120 }} />
+					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+						{([
+							{ label: 'Hetta från', bound: 'min' as const },
+							{ label: 'Hetta till', bound: 'max' as const },
+						]).map(({ label, bound }) => (
+							<Box key={label}>
+								<Typography variant="caption" color={spicyRangeValid ? 'text.secondary' : 'error'}>
+									{label}
+								</Typography>
+								<ToggleButtonGroup
+									exclusive
+									value={spicyRange[bound]}
+									onChange={(_, selected: number | null) => updateSpicyRange(bound, selected)}
+									aria-label={label}
+									size="small"
+									sx={{ display: 'flex', '& .MuiToggleButton-root': { textTransform: 'none', px: 1 } }}
+								>
+									{[0, 1, 2, 3].map(level => (
+										<ToggleButton key={level} value={level}
+											aria-label={level === 0 ? 'Ingen hetta' : `Hetta ${level} av 3`}>
+											{level === 0 ? 'Ingen hetta' : '🌶️'.repeat(level)}
+										</ToggleButton>
+									))}
+								</ToggleButtonGroup>
+							</Box>
+						))}
 					</Box>
-					{(!timeRange.valid || !spicyRange.valid) && (
+					{!timeRange.valid && (
 						<Alert severity="error">
-							Ange giltiga heltal och kontrollera att från inte är större än till. Hetta ska vara mellan 0 och 3.
+							Ange giltiga heltal för tid och kontrollera att från inte är större än till.
+						</Alert>
+					)}
+					{!spicyRangeValid && (
+						<Alert severity="error">
+							Hetta från kan inte vara större än hetta till.
 						</Alert>
 					)}
 					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>

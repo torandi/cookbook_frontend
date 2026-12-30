@@ -59,7 +59,7 @@ export function refineRecipeSearch(
 	const filtered = recipes.filter(recipe =>
 		(options.cuisineId === null || recipe.cuisine.id === options.cuisineId) &&
 		inRange(options.activeTime ? recipe.activeTime : recipe.totalTime, options.minTime, options.maxTime) &&
-		inRange(recipe.spicy, options.minSpicy, options.maxSpicy) &&
+		inRange(recipe.spicy ?? 0, options.minSpicy, options.maxSpicy) &&
 		!options.excludedTags.some(tag => recipe.tags?.some(recipeTag => recipeTag.id === tag.id))
 	)
 
