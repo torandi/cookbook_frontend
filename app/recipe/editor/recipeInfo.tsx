@@ -129,8 +129,8 @@ export const RecipeInfoInput = () => {
 				</Tooltip>
 
 				<Autocomplete<Cuisine & { inputValue?: string }>
-					sx={{ minWidth: 200 }}
 					options={cuisines}
+					className="w-1/4 xl:w-1/8"
 					value={recipeInfo.cuisine ?? null}
 					loading={isLoading}
 					isOptionEqualToValue={(option, value) => option.id === value.id}
@@ -159,8 +159,7 @@ export const RecipeInfoInput = () => {
 				/>
 
 				<TagAutocomplete
-					className="w-1/2 xl:w-full"
-					sx={{ ml: 5 }}
+					className="w-1/4 xl:w-5/8"
 					label="Taggar"
 					value={ recipeInfo.tags ?? [] }
 					onChange={ setTags }
