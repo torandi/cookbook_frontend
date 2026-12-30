@@ -87,18 +87,22 @@ export function capitalize(str : string) : string {
 	return str[0].toUpperCase() + str.slice(1)
 }
 
+export function round(value: number, fracDigits: number): number {
+	const roundFactor = Math.pow(10, fracDigits)
+	return Math.round(value * roundFactor) / roundFactor
+}
+
 export function formatQuantity(value?: number | null, unit?: string | null) {
 	if (value === null || value === undefined || unit === null || unit === undefined) {
 		return "-"
 	}
 
 	const fracDigits = value < 5 ? 2 : (value < 10 ? 1 : 0);
-	const roundFactor = Math.pow(10, fracDigits);
 
 	if (unit == 'g' || unit == 'ml') {
 		return `${new Intl.NumberFormat('sv-SE', {
 			maximumFractionDigits: fracDigits,
-		}).format(Math.round(value * roundFactor) / roundFactor)} ${unit}`
+		}).format(round(value, fracDigits))} ${unit}`
 	}
 
 	const denominatorOptions = [2, 3, 4]

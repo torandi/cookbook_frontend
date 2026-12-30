@@ -30,7 +30,7 @@ import Spinner from '@/app/components/spinner';
 import { showErrorAlert, showSuccessAlert } from '@/app/ui/alert-state';
 import type { IngredientType, UnitType, VolumeType } from '@/app/types/ingredient';
 import { volumeTypes } from '@/app/types/ingredient';
-import { evalNumberExpression } from '@/app/utils';
+import { evalNumberExpression, round } from '@/app/utils';
 
 type EditableField =
 	| 'name'
@@ -361,7 +361,7 @@ export default function IngredientsPage() {
 					) : (
 						<Stack spacing={1}>
 							<TableContainer>
-								<Table size="small">
+								<Table size="small" sx={{ '& .MuiTableCell-alignRight .MuiTextField-root': { minWidth: 120 } }}>
 									<TableHead>
 										<TableRow>
 											<TableCell rowSpan={2}>Namn</TableCell>
@@ -393,7 +393,7 @@ export default function IngredientsPage() {
 											const fatKey = `${rowId}:fat`;
 
 											const weightPerUnit = ingredient.weightPerUnit != null
-												? (ingredient.unit === 'volume' ? ingredient.weightPerUnit * 100 : ingredient.weightPerUnit)
+												? round(ingredient.unit === 'volume' ? ingredient.weightPerUnit * 100 : ingredient.weightPerUnit, 4)
 												: null;
 											const calories = ingredient.calories;
 											const portionSize = ingredient.portionSize;
