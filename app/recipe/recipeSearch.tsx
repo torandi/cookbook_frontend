@@ -152,7 +152,7 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 						<Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
 							<Chip
 								icon={<MenuBookRoundedIcon />}
-								label={`${filteredCount} av ${totalCount} recept`}
+								label={`${filteredCount} recept`}
 								color="primary"
 								variant="filled"
 								sx={{ fontWeight: 600, display: { xs: 'none', sm: 'flex' } }}
