@@ -1,3 +1,4 @@
+import { mutate } from 'swr'
 import { useBackend, postBackend, useUnauthorizedBackend } from './backend'
 
 import { RecipeType, RecipeSummaryType, RecipeBackendType } from '@/app/types/recipe'
@@ -59,6 +60,29 @@ export function usePublicRecipe({recipeId, key, portions, allowCups }:
 export function useRecipeSummary(id: number) {
 	const { data, error, isLoading } = useBackend<RecipeSummaryType>(`recipes/${id}/summary`)
 	return { recipe: data, error, isLoading }
+}
+
+export type RecipeScore = {
+	id: string
+	name: string
+	score: number | null
+}
+
+export function useRecipeScores(recipeId: number) {
+	const { data, error, isLoading } = useBackend<RecipeScore[]>(`recipes/${recipeId}/scores`)
+	return { scores: data, error, isLoading }
+}
+
+export async function updateRecipeScore(recipeId: number, personId: string, score: number | null) {
+	const result = await postBackend<null>(
+		`recipes/${recipeId}/scores/${encodeURIComponent(personId)}`,
+		{ score },
+		{ method: 'PUT' },
+	)
+	if (!result.error) {
+		await mutate(`recipes/${recipeId}/scores`)
+	}
+	return result
 }
 
 export function addRecipe(recipe : RecipeBackendType ) {
