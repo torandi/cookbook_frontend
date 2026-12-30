@@ -159,7 +159,7 @@ export const RecipeInfoInput = () => {
 				/>
 
 				<TagAutocomplete
-					className="w-1/4 xl:w-5/8"
+					className="flex-1 min-w-0"
 					label="Taggar"
 					value={ recipeInfo.tags ?? [] }
 					onChange={ setTags }
