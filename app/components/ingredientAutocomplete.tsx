@@ -41,6 +41,7 @@ export default function IngredientAutocomplete({
 	const { ingredients, isLoading } = useIngredients()
 	const [dialogOpen, setDialogOpen] = useState(false)
 	const [dialogInitialName, setDialogInitialName] = useState('')
+	const [inputValue, setInputValue] = useState(value?.name ?? '')
 
 	const filter = (items: IngredientAutocompleteOption[], query: string) =>
 		matchSorter(items, query,
@@ -108,8 +109,9 @@ export default function IngredientAutocomplete({
 				}}
 				value={value}
 				onChange={handleChange}
+				onInputChange={(_event, newValue) => setInputValue(newValue)}
 				clearOnEscape
-				autoSelect
+				autoSelect={inputValue.trim() !== ''}
 				autoHighlight
 				selectOnFocus
 				handleHomeEndKeys
