@@ -157,7 +157,11 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 								variant="filled"
 								sx={{ fontWeight: 600, display: { xs: 'none', sm: 'flex' } }}
 							/>
-							{actions}
+							{actions && (
+								<Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1 }}>
+									{actions}
+								</Box>
+							)}
 							<Tooltip title={expanded ? 'Dölj sökval' : 'Visa sökval'}>
 								<IconButton
 									aria-label={expanded ? 'Dölj sökval' : 'Visa sökval'}
@@ -330,6 +334,11 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 					{expandedActions && (
 						<Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
 							{expandedActions}
+						</Box>
+					)}
+					{actions && (
+						<Box sx={{ display: { xs: 'flex', sm: 'none' }, flexWrap: 'wrap', gap: 1 }}>
+							{actions}
 						</Box>
 					)}
 					</Stack>
