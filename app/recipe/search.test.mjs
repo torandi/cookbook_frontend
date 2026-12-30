@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseRange, refineRecipeSearch, shuffleRecipes } from './search.ts'
+import { fromSavedFilters, parseRange, refineRecipeSearch, shuffleRecipes, toSavedFilters } from './search.ts'
 
 const tag = { id: 1, name: 'Tag', color: '#000000' }
 const recipes = [
@@ -72,6 +72,18 @@ test('groups by cuisine name for name sort and random order for time or random s
 	assert.deepEqual(search({ groupByCuisine: true, sort: 'name' }), [4, 2, 3, 1])
 	assert.deepEqual(search({ groupByCuisine: true, sort: 'time' }), [1, 3, 2, 4])
 	assert.deepEqual(search({ groupByCuisine: true }), [3, 1, 4, 2])
+})
+
+test('saved view filters survive a round trip through the form', () => {
+	const saved = {
+		search: 'soppa', tagIds: [1], excludedTagIds: [2], cuisineId: 3, minTime: 0, maxTime: null, activeTime: true,
+		minSpicy: 0, maxSpicy: 2, minimumScores: { alice: 4 }, sort: 'time', groupByCuisine: true,
+	}
+	const form = fromSavedFilters(saved)
+	assert.deepEqual([form.minTime, form.maxTime], ['0', ''])
+	assert.deepEqual(toSavedFilters(form), saved)
+	// Cleared ratings are not a change
+	assert.deepEqual(toSavedFilters({ ...form, minimumScores: { bob: null, alice: 4 } }), saved)
 })
 
 test('shuffle preserves every recipe without modifying the input', () => {

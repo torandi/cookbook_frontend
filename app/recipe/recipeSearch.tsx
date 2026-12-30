@@ -1,9 +1,9 @@
 'use client';
 
-import { Suspense, useState, useEffect, useMemo } from 'react';
+import { useState, useMemo, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { filterRecipes } from '@/app/types/recipe';	
 import FullCard from '@/app/components/fullcard';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
@@ -20,6 +20,9 @@ import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Autocomplete from '@mui/material/Autocomplete';
 import ButtonBase from '@mui/material/ButtonBase';
+import Collapse from '@mui/material/Collapse';
+import IconButton from '@mui/material/IconButton';
+import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Rating from '@mui/material/Rating';
@@ -36,54 +39,62 @@ import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import { useRecipes } from '@/app/backend/recipe';
 import { formatTime } from '@/app/utils';
 import TagAutocomplete from '@/app/components/tagAutocomplete';
-import type { TagType } from '@/app/types/tag';
 import CuisineChip from '@/app/components/cuisineChip';
-import { parseRange, refineRecipeSearch, shuffleRecipes, type RecipeSort } from './search';
+import { useCuisines } from '@/app/backend/cuisine';
+import { useTags } from '@/app/backend/tag';
+import { parseRange, refineRecipeSearch, shuffleRecipes, type RecipeSort, type SearchFilters } from './search';
 
-function RecipeListContent() {
-	const searchParams = useSearchParams();
+type RecipeSearchProps = {
+	title: string;
+	filters: SearchFilters;
+	onChange: Dispatch<SetStateAction<SearchFilters>>;
+	defaultExpanded?: boolean;
+	// Buttons shown in the header of the search box, also when it is collapsed
+	actions?: ReactNode;
+};
+
+export default function RecipeSearch({ title, filters, onChange, defaultExpanded = true, actions }: RecipeSearchProps) {
 	const router = useRouter();
-	const [search, setSearch] = useState(searchParams?.get('search') ?? '');
-	const [selectedTags, setSelectedTags] = useState<TagType[]>([]);
-	const [excludedTags, setExcludedTags] = useState<TagType[]>([]);
-	const [cuisineId, setCuisineId] = useState<number | null>(null);
-	const [minTime, setMinTime] = useState('');
-	const [maxTime, setMaxTime] = useState('');
-	const [activeTime, setActiveTime] = useState(false);
-	const [spicyRange, setSpicyRange] = useState<{ min: number | null, max: number | null }>({ min: null, max: null });
-	const [minimumScores, setMinimumScores] = useState<Record<string, number | null>>({});
-	const [sort, setSort] = useState<RecipeSort>('random');
-	const [groupByCuisine, setGroupByCuisine] = useState(false);
+	const {
+		search, tagIds, excludedTagIds, cuisineId, minTime, maxTime, activeTime,
+		minSpicy, maxSpicy, minimumScores, sort, groupByCuisine,
+	} = filters;
+	const update = (changes: Partial<SearchFilters>) => onChange(current => ({ ...current, ...changes }));
+	const [expanded, setExpanded] = useState(defaultExpanded);
 	const [collapsedCuisines, setCollapsedCuisines] = useState<Set<number>>(() => new Set());
 	const { recipes, isLoading, error } = useRecipes();
+	const { tags } = useTags();
+	const { cuisines: allCuisines } = useCuisines();
+	const findTags = (ids: number[]) => ids.flatMap(id => tags?.find(tag => tag.id === id) ?? []);
 	const randomOrder = useMemo(() => shuffleRecipes(recipes), [recipes]);
-	const cuisines = useMemo(() => [...new Map(recipes.map(recipe =>
-		[recipe.cuisine.id, recipe.cuisine]
-	)).values()].sort((a, b) => a.name.localeCompare(b.name, 'sv')), [recipes]);
-	const scorePeople = useMemo(() => [...new Map(
+	// The selected cuisine is listed even if no recipe uses it
+	const cuisines = useMemo(() => [...new Map([
+		...allCuisines.filter(cuisine => cuisine.id === cuisineId),
+		...recipes.map(recipe => recipe.cuisine),
+	].map(cuisine => [cuisine.id, cuisine])).values()].sort((a, b) => a.name.localeCompare(b.name, 'sv')),
+	[recipes, allCuisines, cuisineId]);
+	const scoredPeople = useMemo(() => [...new Map(
 		recipes.flatMap(recipe => recipe.scores ?? []).map(score => [score.id, score])
 	).values()].sort((a, b) => a.name.localeCompare(b.name, 'sv')), [recipes]);
-
-	// Sync search input if URL param changes (e.g. navigating from global search)
-	useEffect(() => {
-		setSearch(searchParams?.get('search') ?? '');
-	}, [searchParams]);
+	// A saved filter on a person without scores must still be visible, so it can be cleared
+	const scorePeople = [
+		...scoredPeople,
+		...Object.keys(minimumScores)
+			.filter(id => minimumScores[id] !== null && !scoredPeople.some(person => person.id === id))
+			.map(id => ({ id, name: id })),
+	];
 
 	const timeRange = parseRange(minTime, maxTime);
-	const spicyRangeValid = spicyRange.min === null || spicyRange.max === null || spicyRange.min <= spicyRange.max;
+	const spicyRangeValid = minSpicy === null || maxSpicy === null || minSpicy <= maxSpicy;
 	const filtered = timeRange.valid && spicyRangeValid
-		? refineRecipeSearch(filterRecipes(recipes, search, selectedTags), randomOrder, {
-			excludedTags, cuisineId, minTime: timeRange.min, maxTime: timeRange.max,
-			activeTime, minSpicy: spicyRange.min, maxSpicy: spicyRange.max, minimumScores, sort, groupByCuisine,
+		? refineRecipeSearch(filterRecipes(recipes, search, tagIds.map(id => ({ id }))), randomOrder, {
+			excludedTags: excludedTagIds.map(id => ({ id })), cuisineId, minTime: timeRange.min, maxTime: timeRange.max,
+			activeTime, minSpicy, maxSpicy, minimumScores, sort, groupByCuisine,
 		})
 		: [];
 	const totalCount = recipes.length;
 	const filteredCount = filtered.length;
 	const hasMinimumScoreFilter = Object.values(minimumScores).some(score => score !== null);
-
-	const updateSpicyRange = (bound: 'min' | 'max', value: number | null) => {
-		setSpicyRange(current => ({ ...current, [bound]: value }));
-	};
 
 	const toggleCuisine = (id: number) => {
 		setCollapsedCuisines(current => {
@@ -104,7 +115,7 @@ function RecipeListContent() {
 				}}
 				className="w-full"
 			>
-				<Stack spacing={2}>
+				<Stack>
 					<Stack
 						direction={{ xs: 'column', sm: 'row' }}
 						spacing={1.5}
@@ -128,30 +139,38 @@ function RecipeListContent() {
 							</Avatar>
 							<Box>
 								<Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.1 }}>
-									Receptsamling
-								</Typography>
-								<Typography color="text.secondary">
+									{title}
 								</Typography>
 							</Box>
 						</Stack>
-						<Chip
-							icon={<MenuBookRoundedIcon />}
-							label={`${filteredCount} av ${totalCount} recept`}
-							color="primary"
-							variant="filled"
-							sx={{
-								fontWeight: 600,
-								alignSelf: { xs: 'flex-start', sm: 'center' },
-								display: { xs: 'none', sm: 'flex' },
-							}}
-						/>
+						<Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+							<Chip
+								icon={<MenuBookRoundedIcon />}
+								label={`${filteredCount} av ${totalCount} recept`}
+								color="primary"
+								variant="filled"
+								sx={{ fontWeight: 600, display: { xs: 'none', sm: 'flex' } }}
+							/>
+							{actions}
+							<Tooltip title={expanded ? 'Dölj sökval' : 'Visa sökval'}>
+								<IconButton
+									aria-label={expanded ? 'Dölj sökval' : 'Visa sökval'}
+									aria-expanded={expanded}
+									onClick={() => setExpanded(current => !current)}
+								>
+									{expanded ? <ExpandLessRoundedIcon /> : <ExpandMoreRoundedIcon />}
+								</IconButton>
+							</Tooltip>
+						</Stack>
 					</Stack>
+					<Collapse in={expanded}>
+					<Stack spacing={2} sx={{ pt: 2 }}>
 					<Box className="flex flex-col md:flex-row gap-2">
 						<TextField
 							label="Sök recept"
 							value={search}
-							onChange={e => setSearch(e.target.value)}
-							autoFocus
+							onChange={e => update({ search: e.target.value })}
+							autoFocus={defaultExpanded}
 							fullWidth
 							size="small"
 							className="w-full md:w-1/2"
@@ -174,8 +193,8 @@ function RecipeListContent() {
 						/>
 						<TagAutocomplete
 							label="Taggar"
-							value={selectedTags}
-							onChange={setSelectedTags}
+							value={findTags(tagIds)}
+							onChange={selected => update({ tagIds: selected.map(tag => tag.id!) })}
 							creatable={false}
 							className="w-full md:w-1/2"
 							size="small"
@@ -191,8 +210,8 @@ function RecipeListContent() {
 					<Box className="flex flex-col md:flex-row gap-2">
 						<TagAutocomplete
 							label="Uteslut taggar"
-							value={excludedTags}
-							onChange={setExcludedTags}
+							value={findTags(excludedTagIds)}
+							onChange={selected => update({ excludedTagIds: selected.map(tag => tag.id!) })}
 							creatable={false}
 							className="w-full md:w-1/2"
 							size="small"
@@ -200,7 +219,7 @@ function RecipeListContent() {
 						<Autocomplete
 							options={cuisines}
 							value={cuisines.find(cuisine => cuisine.id === cuisineId) ?? null}
-							onChange={(_, cuisine) => setCuisineId(cuisine?.id ?? null)}
+							onChange={(_, cuisine) => update({ cuisineId: cuisine?.id ?? null })}
 							isOptionEqualToValue={(option, value) => option.id === value.id}
 							getOptionLabel={option => option.name}
 							renderInput={params => <TextField {...params} label="Kök" />}
@@ -210,16 +229,16 @@ function RecipeListContent() {
 					</Box>
 					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
 						<TextField label="Tid från (min)" type="number" size="small" value={minTime}
-							onChange={e => setMinTime(e.target.value)} error={!timeRange.valid}
+							onChange={e => update({ minTime: e.target.value })} error={!timeRange.valid}
 							slotProps={{ htmlInput: { min: 0, step: 1 } }} sx={{ width: 140 }} />
 						<TextField label="Tid till (min)" type="number" size="small" value={maxTime}
-							onChange={e => setMaxTime(e.target.value)} error={!timeRange.valid}
+							onChange={e => update({ maxTime: e.target.value })} error={!timeRange.valid}
 							slotProps={{ htmlInput: { min: 0, step: 1 } }} sx={{ width: 140 }} />
 						<Tooltip title="Klicka för att växla mellan total tid och aktiv tid" describeChild>
 							<ToggleButton
 								value="activeTime"
 								selected={activeTime}
-								onChange={() => setActiveTime(current => !current)}
+								onChange={() => update({ activeTime: !activeTime })}
 								size="small"
 								sx={{ textTransform: 'none', minWidth: 100 }}
 							>
@@ -229,17 +248,17 @@ function RecipeListContent() {
 					</Box>
 					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
 						{([
-							{ label: 'Hetta från', bound: 'min' as const },
-							{ label: 'Hetta till', bound: 'max' as const },
-						]).map(({ label, bound }) => (
+							{ label: 'Hetta från', field: 'minSpicy' as const },
+							{ label: 'Hetta till', field: 'maxSpicy' as const },
+						]).map(({ label, field }) => (
 							<Box key={label}>
 								<Typography variant="caption" color={spicyRangeValid ? 'text.secondary' : 'error'}>
 									{label}
 								</Typography>
 								<ToggleButtonGroup
 									exclusive
-									value={spicyRange[bound]}
-									onChange={(_, selected: number | null) => updateSpicyRange(bound, selected)}
+									value={filters[field]}
+									onChange={(_, selected: number | null) => update({ [field]: selected })}
 									aria-label={label}
 									size="small"
 									sx={{ display: 'flex', '& .MuiToggleButton-root': { textTransform: 'none', px: 1 } }}
@@ -267,16 +286,15 @@ function RecipeListContent() {
 											name={`minimum-score-${person.id}`}
 											value={minimumScores[person.id] ?? null}
 											getLabelText={value => `${person.name}: minst ${value} av 5`}
-											onChange={(_, value) => setMinimumScores(current => ({
-												...current,
-												[person.id]: value,
-											}))}
+											onChange={(_, value) => update({
+												minimumScores: { ...minimumScores, [person.id]: value },
+											})}
 										/>
 									</Box>
 								))}
 								<Button
 									disabled={!hasMinimumScoreFilter}
-									onClick={() => setMinimumScores({})}
+									onClick={() => update({ minimumScores: {} })}
 								>
 									Rensa
 								</Button>
@@ -295,14 +313,16 @@ function RecipeListContent() {
 					)}
 					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
 						<TextField select label="Sortera efter" size="small" value={sort}
-							onChange={e => setSort(e.target.value as RecipeSort)} sx={{ minWidth: 180 }}>
+							onChange={e => update({ sort: e.target.value as RecipeSort })} sx={{ minWidth: 180 }}>
 							<MenuItem value="random">Slumpmässigt</MenuItem>
 							<MenuItem value="name">Namn</MenuItem>
 							<MenuItem value="time">Total tid</MenuItem>
 						</TextField>
 						<FormControlLabel control={<Switch checked={groupByCuisine}
-							onChange={e => setGroupByCuisine(e.target.checked)} />} label="Gruppera efter kök" />
+							onChange={e => update({ groupByCuisine: e.target.checked })} />} label="Gruppera efter kök" />
 					</Box>
+					</Stack>
+					</Collapse>
 				</Stack>
 			</FullCard>
 			{isLoading && (
@@ -477,14 +497,6 @@ function RecipeListContent() {
 				</FullCard>
 			)}
 		</Box>
-	);
-}
-
-export default function Page() {
-	return (
-		<Suspense>
-			<RecipeListContent />
-		</Suspense>
 	);
 }
 

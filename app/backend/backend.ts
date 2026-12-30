@@ -81,7 +81,8 @@ function invalidateBackendCache(url: string) {
 	}, undefined, { revalidate: true })
 }
 
-function useBackend<Type>(url: string)
+// A null url skips the request
+function useBackend<Type>(url: string | null)
 {
 	const { data, error, isLoading } = useSWR<Type>(url, backendCall)
 

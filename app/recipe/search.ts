@@ -1,10 +1,55 @@
 import type { RecipeSummaryType } from '@/app/types/recipe'
 import type { TagType } from '@/app/types/tag'
+import type { SavedSearchFilters } from '@/app/types/view'
 
 export type RecipeSort = 'random' | 'name' | 'time'
 
+// The state of the search form: as saved in a view, but with the time inputs as typed
+export type SearchFilters = Omit<SavedSearchFilters, 'minTime' | 'maxTime' | 'minimumScores'> & {
+	minTime: string
+	maxTime: string
+	minimumScores: Record<string, number | null>
+}
+
+export function emptyFilters(search = ''): SearchFilters {
+	return {
+		search, tagIds: [], excludedTagIds: [], cuisineId: null, minTime: '', maxTime: '', activeTime: false,
+		minSpicy: null, maxSpicy: null, minimumScores: {}, sort: 'random', groupByCuisine: false,
+	}
+}
+
+export function fromSavedFilters(saved: SavedSearchFilters): SearchFilters {
+	return {
+		...emptyFilters(),
+		...saved,
+		minTime: saved.minTime?.toString() ?? '',
+		maxTime: saved.maxTime?.toString() ?? '',
+	}
+}
+
+// Keys are always written in the same order, so results can be compared as JSON
+export function toSavedFilters(filters: SearchFilters): SavedSearchFilters {
+	const time = parseRange(filters.minTime, filters.maxTime)
+	return {
+		search: filters.search,
+		tagIds: filters.tagIds,
+		excludedTagIds: filters.excludedTagIds,
+		cuisineId: filters.cuisineId,
+		minTime: time.min,
+		maxTime: time.max,
+		activeTime: filters.activeTime,
+		minSpicy: filters.minSpicy,
+		maxSpicy: filters.maxSpicy,
+		minimumScores: Object.fromEntries(Object.entries(filters.minimumScores)
+			.filter((entry): entry is [string, number] => entry[1] !== null)
+			.sort(([a], [b]) => a.localeCompare(b))),
+		sort: filters.sort,
+		groupByCuisine: filters.groupByCuisine,
+	}
+}
+
 export type RecipeSearchOptions = {
-	excludedTags: TagType[]
+	excludedTags: Pick<TagType, 'id'>[]
 	cuisineId: number | null
 	minTime: number | null
 	maxTime: number | null
