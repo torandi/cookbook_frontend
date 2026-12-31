@@ -411,7 +411,8 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 											primary={<>
 												{recipe.name}
 												{recipe.spicy != null && recipe.spicy > 0 && (
-													<span role="img" aria-label={`Hetta ${recipe.spicy} av 3`}>
+													<span role="img" aria-label={`Hetta ${recipe.spicy} av 3`} style={{ whiteSpace: 'nowrap' }}>
+														&nbsp;
 														{'🌶️'.repeat(recipe.spicy)}
 													</span>
 												)}
@@ -419,7 +420,7 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 											secondary={firstLine(recipe.description)}
 											slotProps={{
 												primary: {
-													sx: { fontWeight: 600, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 },
+													sx: { fontWeight: 600 },
 												},
 												secondary: {
 													sx: { color: 'text.secondary' },
@@ -441,57 +442,61 @@ export default function RecipeSearch({ title, filters, onChange, defaultExpanded
 											))}
 										</Box>
 									</Box>
-									{Boolean(recipe.scores?.length) && (
-										<Stack spacing={0.2} sx={{ alignSelf: 'center', flexShrink: 0, width: { xs: 90, sm: 130 } }}>
-											{recipe.scores?.map(score => (
-												<Typography
-													key={score.id}
-													component="div"
-													variant="caption"
-													color="text.secondary"
-													sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}
-												>
-													<Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-														{score.name}:
-													</Box>
-													<Box component="span" sx={{ ml: 0.5, fontVariantNumeric: 'tabular-nums' }}>{score.score}</Box>
-													<StarRoundedIcon titleAccess="av 5" sx={{ fontSize: '1.25em', ml: 0.25, color: '#faaf00' }} />
-												</Typography>
-											))}
-										</Stack>
-									)}
-									{/* Fixed width, also when empty, keeps the score column aligned between recipes */}
 									{(recipe.totalTime != null || recipe.activeTime != null || Boolean(recipe.scores?.length)) && (
-										<Stack
-											spacing={0.2}
-											sx={{
-												textAlign: 'right',
-												flexShrink: 0,
-												width: 130,
-												alignSelf: 'center',
-											}}
+										<Box
+											sx={{ display: 'flex', flexDirection: { xs: 'column-reverse', sm: 'row' }, alignSelf: 'center', flexShrink: 0, gap: { sm: 2 } }}
 										>
-											{recipe.totalTime != null && (
-												<Box>
-													<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 400 }}>
-														Total tid:&nbsp;
-													</Typography>
-													<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
-														{formatTime(recipe.totalTime)}
-													</Typography>
-												</Box>
+											{Boolean(recipe.scores?.length) && (
+												<Stack spacing={0.2} sx={{ alignSelf: 'center', width: 130 }}>
+													{recipe.scores?.map(score => (
+														<Typography
+															key={score.id}
+															component="div"
+															variant="caption"
+															color="text.secondary"
+															sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}
+														>
+															<Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+																{score.name}:
+															</Box>
+															<Box component="span" sx={{ ml: 0.5, fontVariantNumeric: 'tabular-nums' }}>{score.score}</Box>
+															<StarRoundedIcon titleAccess="av 5" sx={{ fontSize: '1.25em', ml: 0.25, color: '#faaf00' }} />
+														</Typography>
+													))}
+												</Stack>
 											)}
-											{recipe.activeTime != null && (
-												<Box>
-													<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 400 }}>
-														Aktiv tid:&nbsp;
-													</Typography>
-													<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
-														{formatTime(recipe.activeTime)}
-													</Typography>
-												</Box>
-											)}
-										</Stack>
+											{/* Fixed width, also when empty, keeps the score column aligned between recipes */}
+											<Stack
+												spacing={0.2}
+												sx={{
+													textAlign: 'right',
+													flexShrink: 0,
+													width: 130,
+													alignSelf: 'center',
+												}}
+											>
+												{recipe.totalTime != null && (
+													<Box>
+														<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 400 }}>
+															Total tid:&nbsp;
+														</Typography>
+														<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
+															{formatTime(recipe.totalTime)}
+														</Typography>
+													</Box>
+												)}
+												{recipe.activeTime != null && (
+													<Box>
+														<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 400 }}>
+															Aktiv tid:&nbsp;
+														</Typography>
+														<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
+															{formatTime(recipe.activeTime)}
+														</Typography>
+													</Box>
+												)}
+											</Stack>
+										</Box>
 									)}
 								</Box>
 							</ListItemButton>
